@@ -1,0 +1,10 @@
+rules_version = '2';
+// Photos and biodata are private. The API uploads via the Admin SDK and hands out
+// short-lived V4 signed URLs only after an authorization check.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
