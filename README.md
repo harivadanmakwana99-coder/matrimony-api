@@ -50,6 +50,7 @@ cd ../matrimony-admin && npm run dev     # admin app  → http://localhost:5174
 | Member (female, owner's view) | `komal@sagpan.local` | `Demo@1234` |
 | Admin (SUPER_ADMIN) | `admin@sagpan.local` | `Admin@1234` |
 | Any other seeded member | `<firstname>@sagpan.local` (e.g. `nisha@`) | `Demo@1234` |
+| 100 generated members (50 women, 50 men, surname Makwana) | `<firstname><nn>@sagpan.local` (e.g. `bhumi01@`, `ajay01@`) | `Demo@1234` |
 
 Demo mode runs the real routes, services and rules on in-memory repositories. Photos are illustrations, and the biodata PDFs are generated. Files are served through HMAC-signed, expiring URLs, the same way Firebase signed URLs work. Data resets on restart. New sign-ups can't verify a mobile number without Firebase, so use the seeded accounts. Code: `src/demo/`. It refuses to start with `NODE_ENV=production`.
 

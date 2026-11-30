@@ -265,5 +265,6 @@ server.listen(PORT, () => {
   console.log(`  Member (male)    ${DEMO_ACCOUNTS.member.email.padEnd(22)} ${DEMO_ACCOUNTS.member.password}`);
   console.log(`  Member (female)  ${DEMO_ACCOUNTS.memberFemale.email.padEnd(22)} ${DEMO_ACCOUNTS.memberFemale.password}`);
   console.log(`  Admin            ${DEMO_ACCOUNTS.admin.email.padEnd(22)} ${DEMO_ACCOUNTS.admin.password}`);
-  console.log(`  Other members    <firstname>@sagpan.local  Demo@1234   (e.g. nisha@sagpan.local)\n${line}\n`);
+  console.log(`  Other members    <firstname>@sagpan.local  Demo@1234   (e.g. nisha@sagpan.local)`);
+  console.log(`  Bulk members     <firstname><nn>@sagpan.local  Demo@1234   (e.g. bhumi01@, ajay01@)\n${line}\n`);
 });
