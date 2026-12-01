@@ -34,9 +34,8 @@ Use region `asia-south1` (Mumbai) for the API, Firestore and Storage, since most
 Build and run: `docker build -t matrimony-api . && docker run -p 4000:4000 --env-file .env matrimony-api`
 
 ## One-time Firebase setup
-1. Enable Firestore (Native), Storage, and Auth → **Phone** provider. Add the production domains to **Authorized domains** and turn on **App Check** for Auth (reCAPTCHA Enterprise) to curb SMS abuse.
-2. Set **SMS region policy** to allow only the countries you serve (India plus diaspora countries). This prevents SMS pumping fraud.
-3. Deploy the rules and indexes from this repo:
+1. Enable Firestore (Native) and Storage. Firebase Authentication is not used (mobile OTP is disabled).
+2. Deploy the rules and indexes from this repo:
    `npx firebase-tools deploy --only firestore:rules,firestore:indexes,storage --project <id>`
    The rules deny **all** client access, and the indexes include TTL policies for expired tokens.
 4. Create the first admin: register in the member app, then `npm run admin:grant -- you@example.com SUPER_ADMIN`.

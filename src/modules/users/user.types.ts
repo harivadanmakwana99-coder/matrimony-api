@@ -44,8 +44,8 @@ export interface PageRequest {
 }
 
 export const isStaff = (u: Pick<User, 'roles'>) => u.roles.some((r) => r !== 'USER');
-export const isFullyVerified = (u: Pick<User, 'emailVerifiedAt' | 'mobileVerifiedAt'>) =>
-  u.emailVerifiedAt !== null && u.mobileVerifiedAt !== null;
+/** Mobile OTP verification is currently disabled, so a verified email is enough. */
+export const isFullyVerified = (u: Pick<User, 'emailVerifiedAt'>) => u.emailVerifiedAt !== null;
 
 /** Explicit allow-list mapper — never spread the entity into a response. */
 export function toCurrentUserDto(user: User): CurrentUserDto {

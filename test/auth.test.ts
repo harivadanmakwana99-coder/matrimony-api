@@ -146,29 +146,6 @@ describe('auth', () => {
     expect(again.body.error.code).toBe('INVALID_OR_EXPIRED_TOKEN');
   });
 
-  it('verifies mobile only when the OTP-proven number matches, and enforces uniqueness', async () => {
-    const a = await register();
-    const authA = { Authorization: `Bearer ${a.body.data.accessToken}` };
-
-    const mismatch = await request(ctx.app)
-      .post('/api/v1/auth/verify-mobile')
-      .set(authA)
-      .send({ firebaseIdToken: 'otp-proof:+911111111111' });
-    expect(mismatch.body.error.code).toBe('MOBILE_MISMATCH');
-
-    const ok = await request(ctx.app)
-      .post('/api/v1/auth/verify-mobile')
-      .set(authA)
-      .send({ firebaseIdToken: 'otp-proof:+919876543210' });
-    expect(ok.status).toBe(200);
-    expect(ok.body.data.user.mobileVerified).toBe(true);
-
-    // a second account cannot register with an already-verified number
-    const b = await register({ email: 'other@example.com' });
-    expect(b.status).toBe(409);
-    expect(b.body.error.code).toBe('MOBILE_TAKEN');
-  });
-
   it('forgot/reset password: no enumeration, single use, signs out all sessions', async () => {
     const reg = await register();
     const c1 = refreshCookie(reg);

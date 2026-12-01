@@ -84,7 +84,3 @@ export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
 export const verifyEmailSchema = z.object({ token: tokenSchema });
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
 
-export const verifyMobileSchema = z.object({
-  firebaseIdToken: z.string().min(20).max(4096),
-});
-export type VerifyMobileInput = z.infer<typeof verifyMobileSchema>;

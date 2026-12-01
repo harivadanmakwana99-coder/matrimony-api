@@ -33,7 +33,6 @@ import { ReportService } from '@/modules/reports/report.service';
 import { SettingsService } from '@/modules/settings/settings.service';
 import type { UserRepository } from '@/modules/users/user.repository';
 import type { ImageProcessor } from '@/infrastructure/images/imageProcessor';
-import type { PhoneVerifier } from '@/infrastructure/phone/phoneVerifier';
 import type { FileStorage } from '@/infrastructure/storage/fileStorage';
 
 /**
@@ -54,7 +53,6 @@ export interface Infrastructure {
   reports: ReportRepository;
   keyValue: KeyValueRepository;
   stats: StatsRepository;
-  phoneVerifier: PhoneVerifier;
   emails: AuthEmailSender;
   notificationEmails: NotificationEmailSender | null;
   storage: FileStorage;
@@ -144,7 +142,6 @@ export function buildContainer(
     refreshTokens: infra.refreshTokens,
     verificationTokens: infra.verificationTokens,
     audit: infra.audit,
-    phoneVerifier: infra.phoneVerifier,
     emails: infra.emails,
     hasher,
     accessTokens,

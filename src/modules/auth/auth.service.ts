@@ -7,7 +7,6 @@ import type { Logger } from '@/lib/logger';
 import type { AuditAction, AuditRepository } from '@/modules/audit/audit.repository';
 import type { UserRepository } from '@/modules/users/user.repository';
 import { isStaff, type User } from '@/modules/users/user.types';
-import type { PhoneVerifier } from '@/infrastructure/phone/phoneVerifier';
 import type { AuthEmails } from '@/infrastructure/mail/authEmails';
 import type { RefreshTokenRepository, VerificationTokenRepository } from './auth.repositories';
 
@@ -33,7 +32,6 @@ export interface AuthServiceDeps {
   audit: AuditRepository;
   hasher: PasswordHasher;
   accessTokens: AccessTokenService;
-  phoneVerifier: PhoneVerifier;
   emails: AuthEmailSender;
   logger: Logger;
   config: {
@@ -169,19 +167,6 @@ export class AuthService {
     const user = await this.requireUser(userId);
     if (user.emailVerifiedAt) throw AppError.badRequest(ERROR_CODES.EMAIL_ALREADY_VERIFIED);
     await this.issueEmailVerification(user);
-  }
-
-  // ---------------------------------------------------------------- mobile verification
-
-  async verifyMobile(userId: string, proofToken: string, ctx: RequestContext): Promise<User> {
-    const user = await this.requireUser(userId);
-    const { phoneNumber } = await this.d.phoneVerifier.verify(proofToken);
-    if (phoneNumber !== user.mobile) throw AppError.badRequest(ERROR_CODES.MOBILE_MISMATCH);
-
-    await this.d.users.markMobileVerified(user.id, phoneNumber, this.now());
-    await this.audit('AUTH_MOBILE_VERIFIED', user.id, ctx);
-    await this.d.onAccountChanged?.(user.id);
-    return this.requireUser(userId);
   }
 
   // ---------------------------------------------------------------- passwords

@@ -9,7 +9,7 @@ Node.js · Express 5 · TypeScript · Firestore (via repositories) · Firebase S
 
 | Phase | Status |
 |---|---|
-| 1 Foundation: auth, email + mobile OTP verification, sessions | ✅ |
+| 1 Foundation: auth, email verification, sessions (mobile OTP removed for now) | ✅ |
 | 2 Profiles: 5-step wizard, completion, photos (re-encoded), biodata PDF | ✅ |
 | 3 Discovery: search/filters/sort/pagination, suggestions, limited public profile | ✅ |
 | 4 Biodata access: request/approve/reject/cancel/revoke, protected view, signed URLs, notifications | ✅ |
@@ -56,7 +56,7 @@ Demo mode runs the real routes, services and rules on in-memory repositories. Ph
 
 ## Firebase setup (one-time)
 
-1. Create a Firebase project. Enable **Firestore** (Native mode), **Storage**, and **Authentication → Phone** sign-in.
+1. Create a Firebase project. Enable **Firestore** (Native mode) and **Storage**. Firebase Authentication is not needed.
 2. **Project settings → Service accounts → Generate new private key.** Put `client_email` / `private_key` into `.env` (`FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`), or point `GOOGLE_APPLICATION_CREDENTIALS` at the JSON. **Never commit it.**
 3. Deploy the deny-all rules and the TTL config:
    ```bash
@@ -98,4 +98,4 @@ cp -R src/shared/. ../matrimony-web/src/shared/
 - Cookie endpoints require `X-Requested-With: XMLHttpRequest` (CSRF defence in depth).
 - `authenticate` reloads the user on every request, so suspensions apply immediately.
 - **Email verification / password reset:** single-use hashed tokens with expiry. Forgot-password never reveals whether an email exists.
-- **Mobile OTP:** the web app runs Firebase Phone Auth and sends the ID token. The API verifies it (`checkRevoked`, `sign_in_provider=phone`, fresh `auth_time`) and requires `phone_number` to equal the registered number. Mobile uniqueness is reserved only on verification, which prevents number squatting.
+- **Mobile number:** collected at registration but **not OTP-verified** (phone verification is currently disabled to avoid SMS costs). A verified email alone unlocks discovery and access requests. Mobile numbers are not unique across accounts.

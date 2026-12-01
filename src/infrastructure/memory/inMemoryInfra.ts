@@ -56,7 +56,6 @@ import type {
 import type { AuthEmailSender } from '@/modules/auth/auth.service';
 import type { UserRepository } from '@/modules/users/user.repository';
 import type { NewUser, Page, PageRequest, User, UserListFilter, UserPatch } from '@/modules/users/user.types';
-import type { PhoneVerifier } from '@/infrastructure/phone/phoneVerifier';
 
 /** In-memory implementations of the repository contracts — used by tests. */
 export class InMemoryUserRepository implements UserRepository {
@@ -233,14 +232,6 @@ export class CapturingEmails implements AuthEmailSender {
   }
   last(kind: SentEmail['kind'], to: string) {
     return [...this.sent].reverse().find((e) => e.kind === kind && e.to === to);
-  }
-}
-
-/** Accepts proof tokens of the form "otp-proof:+919876543210". */
-export class FakePhoneVerifier implements PhoneVerifier {
-  async verify(token: string) {
-    if (!token.startsWith('otp-proof:')) throw AppError.badRequest(ERROR_CODES.PHONE_VERIFICATION_FAILED);
-    return { phoneNumber: token.slice('otp-proof:'.length), providerUid: 'fake' };
   }
 }
 
@@ -575,7 +566,6 @@ export function createInMemoryInfra() {
     reports,
     keyValue: new InMemoryKeyValueRepository(),
     stats,
-    phoneVerifier: new FakePhoneVerifier(),
     emails: new CapturingEmails(),
     notificationEmails: null,
     storage: new InMemoryStorage(),

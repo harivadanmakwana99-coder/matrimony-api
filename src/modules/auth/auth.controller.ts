@@ -9,7 +9,6 @@ import {
   type registerSchema,
   type ResetPasswordInput,
   type VerifyEmailInput,
-  type VerifyMobileInput,
 } from '@/shared';
 import { AppError } from '@/lib/errors';
 import { currentUser } from '@/middleware/authenticate';
@@ -95,12 +94,6 @@ export class AuthController {
   resendVerificationEmail = async (req: Request, res: Response) => {
     await this.auth.resendEmailVerification(currentUser(req).id);
     res.status(202).json({ data: { sent: true } });
-  };
-
-  verifyMobile = async (req: Request, res: Response) => {
-    const { firebaseIdToken } = req.body as VerifyMobileInput;
-    const user = await this.auth.verifyMobile(currentUser(req).id, firebaseIdToken, ctxOf(req));
-    res.json({ data: { user: toCurrentUserDto(user) } });
   };
 
   forgotPassword = async (req: Request, res: Response) => {

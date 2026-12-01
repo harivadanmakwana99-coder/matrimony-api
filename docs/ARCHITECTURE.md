@@ -7,7 +7,7 @@
 | Area | Key requirement | Where handled |
 |---|---|---|
 | Languages | Gujarati (default) + English | `i18next` on web/admin; `preferredLanguage` on the user for emails |
-| Auth | Email+password, email verification, mobile OTP, JWT access + refresh, forgot/reset | `api/modules/auth`, Firebase Phone Auth for OTP |
+| Auth | Email+password, email verification, JWT access + refresh, forgot/reset (mobile OTP disabled) | `api/modules/auth` |
 | Profiles | 5-step wizard, completion tracking | `api/modules/profiles` (Phase 2) |
 | Discovery | Card listing, filters, pagination, **limited public fields only** | `api/modules/search` (Phase 3) |
 | **Biodata access** | Request → approve/reject → per-user grant → revocable; backend-verified signed URLs | `api/modules/access-requests`, `api/modules/biodata` (Phase 4) |
@@ -30,20 +30,18 @@ flowchart LR
     REPO[Repository interfaces]
     FSI[Firestore repositories<br/>(today)]
     PGI[Postgres/Prisma repositories<br/>(later, drop-in)]
-    INF[Infrastructure<br/>Mailer · Storage · PhoneVerifier · Logger]
+    INF[Infrastructure<br/>Mailer · Storage · Logger]
   end
 
   subgraph Firebase["Firebase (Admin SDK only)"]
     FS[(Cloud Firestore<br/>rules: deny all clients)]
     ST[(Firebase Storage<br/>private objects)]
-    FA[Firebase Auth<br/>phone OTP only]
   end
 
   SMTP[SMTP provider]
 
   W -- HTTPS JSON /api/v1 --> MW
   A -- HTTPS JSON /api/v1/admin --> MW
-  W -. Phone OTP (reCAPTCHA) .-> FA
   MW --> MOD --> REPO
   REPO --> FSI --> FS
   REPO -.-> PGI
@@ -55,7 +53,7 @@ flowchart LR
 
 **Principles**
 
-1. **The backend is the only trust boundary.** Clients never talk to Firestore or Storage directly (security rules deny everything). Firebase Auth is used *only* to prove possession of a phone number; our own JWTs are the session.
+1. **The backend is the only trust boundary.** Clients never talk to Firestore or Storage directly (security rules deny everything). Firebase Auth is not used; our own JWTs are the session.
 2. **Layering:** `routes → controllers (HTTP only) → services (business rules) → repositories (persistence)`. Services depend on repository **interfaces**, so switching Firestore → PostgreSQL means writing new repository classes and changing the composition root (`container.ts`), nothing else.
 3. **Shared contracts:** `matrimony-api/src/shared` holds zod schemas, enums, error codes and API types. It is copied into web and admin, so validation is identical on every side.
 4. **Store codes, translate on display:** reference data (education, religion, profession…) is stored as stable codes (`BE_BTECH`, `HINDU`) and translated by i18n. Data stays language-neutral.
@@ -332,8 +330,7 @@ matrimony-api/
 │   │   ├── firebase/            # admin SDK init (only place it is imported)
 │   │   ├── firestore/           # repository implementations
 │   │   ├── mail/                # Mailer interface, SMTP + console impls, gu/en templates
-│   │   ├── storage/             # FileStorage interface, Firebase Storage impl (signed URLs)
-│   │   └── phone/               # PhoneVerifier (Firebase ID token)
+│   │   └── storage/             # FileStorage interface, Firebase Storage impl (signed URLs)
 │   ├── modules/
 │   │   ├── auth/                # routes, controller, service, token service
 │   │   ├── users/               # repository interface, routes
@@ -349,7 +346,7 @@ matrimony-web/
     ├── components/{ui,layout}/
     ├── features/{auth,profile,dashboard,...}/
     ├── i18n/locales/{gu,en}/
-    ├── lib/                     # apiClient, firebase (phone auth only), queryClient
+    ├── lib/                     # apiClient, queryClient
     ├── pages/
     ├── shared/                  # copied contracts
     └── router.tsx
@@ -374,7 +371,7 @@ matrimony-admin/                 # same layout as web (Phase 5)
 | XSS | React escaping, no `dangerouslySetInnerHTML`, strict CSP via helmet, input trimmed/validated with zod, free text stored as plain text. |
 | Injection | Firestore SDK (no query strings). The future Postgres layer uses Prisma's parameterized queries. |
 | Malicious uploads | MIME allow-list, **magic-byte sniffing**, size limits (photos 5 MB, PDF 10 MB), randomized object names, images re-encoded (sharp), `Content-Disposition` set on signed URLs, admin moderation queue. |
-| Phone number squatting | Mobile uniqueness is reserved only once a number is OTP-verified via Firebase. The backend checks that the token's `phone_number` matches the user's number. |
+| Phone number squatting | Mobile OTP verification is currently disabled, so mobile numbers are unverified and not unique. Email verification is the account gate. |
 | Privilege escalation | Roles live server-side only and are checked by `requireRoles()`. Admin JWTs use a separate audience, and the admin app is separate. |
 | Missing audit trail | `auditLogs` for login, password reset, grant/revoke, biodata view/download, admin actions. |
 | Secrets | `.env` is git-ignored, env is validated at boot, and the logger redacts password/token/cookie/authorization. |

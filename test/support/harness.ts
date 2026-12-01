@@ -79,7 +79,6 @@ export async function createMember(ctx: Ctx, opts: MemberOptions = {}): Promise<
   if (opts.verified !== false) {
     const verifyToken = ctx.infra.emails.last('verify', email)!.token!;
     await request(ctx.app).post('/api/v1/auth/verify-email').send({ token: verifyToken }).expect(200);
-    await request(ctx.app).post('/api/v1/auth/verify-mobile').set(auth()).send({ firebaseIdToken: `otp-proof:${mobile}` }).expect(200);
   }
 
   if (opts.profile !== false) {

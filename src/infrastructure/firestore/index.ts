@@ -6,7 +6,6 @@ import { SharpImageProcessor } from '@/infrastructure/images/imageProcessor';
 import { AuthEmails } from '@/infrastructure/mail/authEmails';
 import { ConsoleMailer, SmtpMailer, type Mailer } from '@/infrastructure/mail/mailer';
 import { NotificationEmails } from '@/infrastructure/mail/notificationEmails';
-import { FirebasePhoneVerifier } from '@/infrastructure/phone/phoneVerifier';
 import { FirebaseFileStorage } from '@/infrastructure/storage/fileStorage';
 import { FirestoreAccessRepository } from './FirestoreAccessRepository';
 import { FirestoreAuditRepository } from './FirestoreAuditRepository';
@@ -57,7 +56,6 @@ export function createFirebaseInfrastructure(env: Env, logger: Logger): Infrastr
     reports: new FirestoreReportRepository(db),
     keyValue: new FirestoreKeyValueRepository(db),
     stats: new FirestoreStatsRepository(db),
-    phoneVerifier: new FirebasePhoneVerifier(fb.auth),
     emails: new AuthEmails(mailer, env.APP_NAME, env.WEB_APP_URL),
     notificationEmails: env.EMAIL_NOTIFICATIONS ? new NotificationEmails(mailer, env.APP_NAME, env.WEB_APP_URL) : null,
     storage: new FirebaseFileStorage(fb.bucket),

@@ -54,11 +54,10 @@ export const staff = {
   superAdmin: requireRoles('SUPER_ADMIN'),
 };
 
-/** Gate features that need a verified email and mobile (e.g. sending access requests). */
+/** Gate features that need a verified email (e.g. sending access requests). */
 export const requireVerifiedAccount: RequestHandler = (req, _res, next) => {
   const user = currentUser(req);
   if (!user.emailVerifiedAt) throw AppError.forbidden(ERROR_CODES.EMAIL_NOT_VERIFIED);
-  if (!user.mobileVerifiedAt) throw AppError.forbidden(ERROR_CODES.MOBILE_NOT_VERIFIED);
   if (user.status === 'DEACTIVATED') throw AppError.forbidden(ERROR_CODES.ACCOUNT_DEACTIVATED);
   if (user.status !== 'ACTIVE') throw AppError.forbidden(ERROR_CODES.ACCOUNT_INACTIVE);
   next();

@@ -6,7 +6,6 @@ import {
   registerSchema,
   resetPasswordSchema,
   verifyEmailSchema,
-  verifyMobileSchema,
 } from '@/shared';
 import { requireCsrfHeader } from '@/middleware/csrf';
 import type { RateLimiters } from '@/middleware/rateLimiters';
@@ -30,7 +29,6 @@ export function authRoutes(c: AuthController, authenticate: RequestHandler, limi
   // bearer-authenticated
   r.post('/logout-all', authenticate, c.logoutAll);
   r.post('/resend-verification-email', authenticate, limit.sensitive, c.resendVerificationEmail);
-  r.post('/verify-mobile', authenticate, limit.sensitive, validateBody(verifyMobileSchema), c.verifyMobile);
   r.post('/change-password', authenticate, limit.sensitive, validateBody(changePasswordSchema), c.changePassword);
 
   return r;
